@@ -1,0 +1,1427 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070e0c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>BOX2BOX — 2027 Season RPG</title>
+  <style>
+    /* ==================== 6 UNLOCKABLE LOCKER ROOM THEMES ==================== */
+    :root, [data-theme="pitch-emerald"] {
+      --bg: #070e0c; --card: #0d1815; --card-elev: #13231e; --input: #101e1a;
+      --border: #1d362e; --border-strong: #2c5246;
+      --text: #f1f5f9; --muted: #94a3b8; --dim: #64748b;
+      --accent: #10b981; --accent-2: #34d399;
+      --accent-dim: rgba(16, 185, 129, 0.16); --accent-glow: rgba(16, 185, 129, 0.38);
+      --accent-text: #03150e;
+      --gold: #f59e0b; --gold-dim: rgba(245, 158, 11, 0.16);
+      --cyan: #38bdf8; --violet: #a855f7;
+      --danger: #ef4444; --danger-dim: rgba(239, 68, 68, 0.16);
+      --radius: 16px; --radius-sm: 12px;
+    }
+    [data-theme="floodlight-cyan"] {
+      --bg: #060b14; --card: #0d1626; --card-elev: #14223a; --input: #111c30;
+      --border: #1f3354; --border-strong: #2f4d7d;
+      --accent: #0ea5e9; --accent-2: #38bdf8;
+      --accent-dim: rgba(14, 165, 233, 0.16); --accent-glow: rgba(14, 165, 233, 0.42);
+      --accent-text: #03131f;
+    }
+    [data-theme="derby-red"] {
+      --bg: #0d0608; --card: #1a0c10; --card-elev: #271218; --input: #200f14;
+      --border: #3f1c26; --border-strong: #612838;
+      --accent: #ef4444; --accent-2: #f97316;
+      --accent-dim: rgba(239, 68, 68, 0.16); --accent-glow: rgba(239, 68, 68, 0.44);
+      --accent-text: #ffffff;
+    }
+    [data-theme="midnight-madrid"] {
+      --bg: #080712; --card: #131024; --card-elev: #1d1838; --input: #17132c;
+      --border: #2f2654; --border-strong: #4a3c82;
+      --accent: #a855f7; --accent-2: #c084fc;
+      --accent-dim: rgba(168, 85, 247, 0.16); --accent-glow: rgba(168, 85, 247, 0.44);
+      --accent-text: #ffffff;
+    }
+    [data-theme="ballon-gold"] {
+      --bg: #0b0905; --card: #17130b; --card-elev: #241d11; --input: #1e180e;
+      --border: #3d301a; --border-strong: #614b27;
+      --accent: #f59e0b; --accent-2: #fbbf24;
+      --accent-dim: rgba(245, 158, 11, 0.18); --accent-glow: rgba(245, 158, 11, 0.45);
+      --accent-text: #1c1102;
+    }
+    [data-theme="club-icon-white"] {
+      --bg: #0c0d10; --card: #16181f; --card-elev: #21242e; --input: #1b1d26;
+      --border: #363a49; --border-strong: #555b70;
+      --accent: #f8fafc; --accent-2: #fcd34d;
+      --accent-dim: rgba(248, 250, 252, 0.14); --accent-glow: rgba(252, 211, 77, 0.42);
+      --accent-text: #0f172a;
+    }
+
+    /* ==================== BASE RESET ==================== */
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px; line-height: 1.4; min-height: 100vh;
+      overscroll-behavior-y: none; -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease;
+    }
+    input, select, button, textarea { font-family: inherit; color: inherit; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    button {
+      cursor: pointer; border: none; background: none;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .hidden { display: none !important; }
+
+    /* ==================== PERSISTENT TOP HUD ==================== */
+    .rpg-hud {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7, 14, 12, 0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .hud-inner {
+      max-width: 480px; margin: 0 auto; padding: 8px 12px 9px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .hud-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .hud-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .crest-badge {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--accent-text); display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 12px var(--accent-glow); flex-shrink: 0;
+    }
+    .hud-identity { min-width: 0; }
+    .hud-app-row { display: flex; align-items: center; gap: 5px; }
+    .hud-app-name { font-size: 14px; font-weight: 900; letter-spacing: 0.05em; white-space: nowrap; }
+    .season-pill {
+      font-size: 9px; font-weight: 900; padding: 2px 5px; border-radius: 5px;
+      background: var(--gold-dim); border: 1px solid rgba(245, 158, 11, 0.45); color: var(--gold);
+    }
+    .lv-pill {
+      font-size: 9px; font-weight: 900; padding: 2px 5px; border-radius: 5px;
+      background: var(--accent-dim); border: 1px solid var(--accent-glow); color: var(--accent);
+    }
+    .hud-sub {
+      font-size: 10px; font-weight: 700; color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hud-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .ovr-hud-pill {
+      height: 30px; padding: 0 8px; border-radius: 9px;
+      background: var(--accent-dim); border: 1px solid var(--accent);
+      color: var(--accent); font-size: 11px; font-weight: 900;
+      display: flex; align-items: center; gap: 3px;
+    }
+    .streak-pill {
+      height: 30px; padding: 0 7px; border-radius: 9px;
+      background: var(--gold-dim); border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--gold); font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; gap: 2px;
+    }
+    .icon-btn {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: var(--input); border: 1px solid var(--border);
+      color: var(--text); display: flex; align-items: center; justify-content: center;
+    }
+    .xp-row { display: flex; align-items: center; gap: 8px; }
+    .xp-track {
+      flex: 1; height: 5px; background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border); border-radius: 99px; overflow: hidden;
+    }
+    .xp-fill {
+      height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 99px; transition: width 0.35s ease;
+    }
+    .xp-label { font-size: 10px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* ==================== DYNAMIC FIFA CARD EVOLUTION TIERS ==================== */
+    .fifa-card-wrap { display: flex; justify-content: center; }
+    .fifa-card {
+      position: relative; width: 100%; max-width: 360px;
+      border-radius: 22px 22px 42px 42px;
+      padding: 15px 18px 18px; overflow: hidden;
+      transition: all 0.35s ease;
+    }
+    .fifa-card::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background:
+        repeating-linear-gradient(115deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 2px, transparent 2px, transparent 14px),
+        radial-gradient(circle at 82% 14%, rgba(255,255,255,0.18), transparent 52%);
+    }
+    /* 45-64: Bronze Prospect */
+    .card-tier-bronze {
+      background: linear-gradient(150deg, #5c3a21 0%, #3b2313 45%, #1c1008 100%);
+      border: 2px solid #cd7f32;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.65), 0 0 22px -6px rgba(205, 127, 50, 0.45);
+      --card-ink: #fff7ed; --card-sub: #fdba74; --card-bar: #ea580c;
+    }
+    /* 65-74: Silver First-Team */
+    .card-tier-silver {
+      background: linear-gradient(150deg, #64748b 0%, #334155 46%, #0f172a 100%);
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.65), 0 0 24px -6px rgba(203, 213, 225, 0.45);
+      --card-ink: #f8fafc; --card-sub: #cbd5e1; --card-bar: #94a3b8;
+    }
+    /* 75-84: Gold Starter */
+    .card-tier-gold {
+      background: linear-gradient(150deg, #926415 0%, #5c3d0a 45%, #241704 100%);
+      border: 2px solid #fbbf24;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.65), 0 0 28px -5px rgba(251, 191, 36, 0.5);
+      --card-ink: #fffbeb; --card-sub: #fde68a; --card-bar: #f59e0b;
+    }
+    /* 85-89: TOTW Inform */
+    .card-tier-totw {
+      background: linear-gradient(150deg, #1f1d18 0%, #0d0d0d 50%, #050505 100%);
+      border: 2px solid #f59e0b;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.8), 0 0 30px -4px rgba(245, 158, 11, 0.55);
+      --card-ink: #fef3c7; --card-sub: #fbbf24; --card-bar: #f59e0b;
+    }
+    /* 90-94: TOTS World Class */
+    .card-tier-tots {
+      background: linear-gradient(150deg, #1e3a8a 0%, #0f1d4a 48%, #070d24 100%);
+      border: 2px solid #fcd34d;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.75), 0 0 32px -4px rgba(59, 130, 246, 0.6);
+      --card-ink: #ffffff; --card-sub: #fcd34d; --card-bar: #38bdf8;
+    }
+    /* 95-99: 2027 Club Icon */
+    .card-tier-icon {
+      background: linear-gradient(150deg, #e2e8f0 0%, #cbd5e1 35%, #94a3b8 100%);
+      border: 2px solid #fbbf24;
+      box-shadow: 0 14px 38px rgba(0,0,0,0.75), 0 0 36px -2px rgba(251, 191, 36, 0.72);
+      --card-ink: #0f172a; --card-sub: #92400e; --card-bar: #d97706;
+    }
+    .fifa-top { position: relative; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .fifa-ovr-col { display: flex; flex-direction: column; align-items: center; min-width: 72px; }
+    .fifa-ovr { font-size: 46px; font-weight: 900; line-height: 0.92; letter-spacing: -0.03em; color: var(--card-ink); }
+    .fifa-pos { font-size: 15px; font-weight: 900; letter-spacing: 0.08em; color: var(--card-sub); margin-top: 2px; }
+    .fifa-tier-tag {
+      font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 2px 7px; border-radius: 99px; margin-top: 5px;
+      background: rgba(0,0,0,0.35); color: var(--card-sub); border: 1px solid rgba(255,255,255,0.2);
+    }
+    .fifa-art-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .fifa-name-block {
+      position: relative; z-index: 2; text-align: center;
+      margin-top: 6px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.2);
+    }
+    .fifa-player-name { font-size: 20px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; color: var(--card-ink); }
+    .fifa-title-ribbon {
+      display: inline-block; margin-top: 3px; padding: 2px 10px; border-radius: 99px;
+      background: rgba(0,0,0,0.42); border: 1px solid rgba(255,255,255,0.22);
+      font-size: 10px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: #fcd34d;
+    }
+    .fifa-stats-grid {
+      position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 7px 16px; margin-top: 11px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.18);
+    }
+    .fifa-stat-top { display: flex; align-items: baseline; justify-content: space-between; }
+    .fifa-stat-val { font-size: 17px; font-weight: 900; color: var(--card-ink); font-variant-numeric: tabular-nums; }
+    .fifa-stat-lbl { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--card-sub); }
+    .fifa-stat-bar { height: 4px; border-radius: 99px; background: rgba(0,0,0,0.35); overflow: hidden; margin-top: 2px; }
+    .fifa-stat-fill { height: 100%; border-radius: 99px; background: var(--card-bar); }
+
+    /* ==================== LAYOUT & COMPONENTS ==================== */
+    .main-wrap {
+      max-width: 480px; margin: 0 auto;
+      padding: 10px 12px calc(86px + env(safe-area-inset-bottom, 0px));
+    }
+    .stack { display: flex; flex-direction: column; gap: 11px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 7px; }
+    .row { display: flex; align-items: center; gap: 7px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+    .wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1; min-width: 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px;
+    }
+    .card-glow { border-color: var(--accent-glow); box-shadow: 0 0 20px -6px var(--accent-glow); }
+    .card-redcard {
+      border: 1.5px solid var(--danger);
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.18) 0%, var(--card) 100%);
+      box-shadow: 0 0 22px -4px rgba(239, 68, 68, 0.45);
+    }
+    .card-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+    .field-label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .input, .select, .textarea {
+      width: 100%; background: var(--input); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 9px 11px;
+      font-size: 13px; font-weight: 600; color: var(--text); outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+    .input::placeholder, .textarea::placeholder { color: var(--dim); font-weight: 400; }
+    .textarea { min-height: 92px; resize: vertical; font-size: 12px; line-height: 1.45; }
+    .input-center { text-align: center; font-weight: 800; }
+
+    /* ==================== BUTTONS, CHIPS & BADGES ==================== */
+    .btn {
+      min-height: 42px; padding: 0 13px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-text); box-shadow: 0 5px 14px var(--accent-glow); }
+    .btn-pr-ready {
+      background: linear-gradient(135deg, #f59e0b, #ea580c); color: #1c0f02;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.52); animation: prPulse 1.4s infinite;
+    }
+    @keyframes prPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015); } }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1c1002; }
+    .btn-secondary { background: var(--input); border: 1px solid var(--border); color: var(--text); }
+    .btn-accent-outline { background: var(--accent-dim); border: 1px solid var(--accent); color: var(--accent); }
+    .btn-amber { background: var(--gold-dim); border: 1px solid rgba(245, 158, 11, 0.45); color: var(--gold); }
+    .btn-danger { background: var(--danger-dim); border: 1px solid rgba(239, 68, 68, 0.45); color: var(--danger); }
+    .btn-danger-solid { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #ffffff; }
+    .btn-sm { min-height: 35px; padding: 0 10px; font-size: 12px; border-radius: 10px; }
+    .btn-xs { min-height: 28px; padding: 0 8px; font-size: 11px; border-radius: 8px; }
+    .btn-full { width: 100%; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .chip {
+      padding: 6px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;
+      background: var(--input); border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+    }
+    .chip.active-accent { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+    .chip.active-gold { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+
+    .segmented {
+      display: flex; background: rgba(0, 0, 0, 0.34);
+      border: 1px solid var(--border); border-radius: 12px; padding: 3px; gap: 3px;
+    }
+    .seg-btn { flex: 1; min-height: 34px; border-radius: 9px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .seg-btn.active { background: var(--accent); color: var(--accent-text); font-weight: 800; }
+    .seg-btn.active-gold { background: var(--gold); color: #1c1002; font-weight: 800; }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px;
+      font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .badge-accent { background: var(--accent-dim); color: var(--accent); }
+    .badge-gold { background: var(--gold-dim); color: var(--gold); }
+    .badge-danger { background: var(--danger-dim); color: var(--danger); }
+    .badge-slate { background: var(--input); color: var(--muted); }
+
+    /* Difficulty Tier Badges */
+    .tier-easy { background: rgba(205, 127, 50, 0.2); color: #fdba74; border: 1px solid rgba(205, 127, 50, 0.5); }
+    .tier-medium { background: rgba(148, 163, 184, 0.2); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.5); }
+    .tier-hard { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.55); }
+    .tier-brutal { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.6); }
+    .tier-mythic { background: linear-gradient(135deg, rgba(248,250,252,0.22), rgba(251,191,36,0.28)); color: #fef08a; border: 1px solid #fbbf24; }
+
+    /* ==================== WIDGETS ==================== */
+    .date-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 4px 6px;
+    }
+    .date-arrow {
+      width: 36px; height: 34px; border-radius: 9px; background: var(--input);
+      color: var(--text); font-size: 18px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .date-input {
+      background: transparent; border: none; color: var(--text);
+      font-size: 13px; font-weight: 800; text-align: center; outline: none; color-scheme: dark;
+    }
+    .progress-track { width: 100%; height: 6px; background: rgba(0, 0, 0, 0.38); border-radius: 99px; overflow: hidden; margin-top: 5px; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+
+    .dropdown-wrap { position: relative; }
+    .dropdown-menu {
+      position: absolute; left: 0; right: 0; top: calc(100% + 6px);
+      max-height: 230px; overflow-y: auto; background: var(--card-elev);
+      border: 1px solid var(--border-strong); border-radius: 13px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.72); z-index: 30;
+    }
+    .dropdown-item {
+      width: 100%; padding: 10px 12px; text-align: left;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 13px; font-weight: 600; color: var(--text);
+    }
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:hover { background: var(--accent-dim); }
+
+    .pr-target-box {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(245, 158, 11, 0.03));
+      border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 12px; padding: 9px 11px;
+    }
+    .segment-box { background: var(--input); border: 1px solid var(--border); border-radius: 12px; padding: 9px; }
+    .segment-box.is-drop { border-color: rgba(245, 158, 11, 0.5); }
+    .step-btn {
+      min-width: 34px; height: 34px; border-radius: 9px;
+      background: rgba(0, 0, 0, 0.36); border: 1px solid var(--border);
+      color: var(--text); font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .rest-bar { background: var(--card-elev); border: 1px solid var(--border-strong); border-radius: 13px; padding: 8px 10px; }
+
+    .item-box { background: var(--input); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .item-box.ready { border-color: var(--accent); box-shadow: 0 0 12px -4px var(--accent-glow); }
+    .item-box.gold-ready { border-color: var(--gold); box-shadow: 0 0 14px -4px rgba(245, 158, 11, 0.45); }
+    .item-box.claimed { opacity: 0.6; }
+
+    .streak-ladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    .ladder-step {
+      background: var(--input); border: 1px solid var(--border);
+      border-radius: 9px; padding: 6px 2px; text-align: center;
+    }
+    .ladder-step.active { border-color: var(--gold); background: var(--gold-dim); }
+
+    .swatch-dot { width: 15px; height: 15px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.28); }
+    .preview-table-wrap { max-height: 150px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; background: rgba(0,0,0,0.35); }
+    .preview-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .preview-table th, .preview-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    .preview-table th { color: var(--muted); font-weight: 800; background: var(--card); position: sticky; top: 0; }
+    .chart-wrap { width: 100%; overflow-x: auto; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+
+    /* ==================== FIXED 5-TAB BOTTOM NAV ==================== */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: rgba(7, 14, 12, 0.96); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .bottom-nav-inner { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); padding: 5px 4px; }
+    .nav-item {
+      min-height: 50px; border-radius: 11px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      color: var(--dim); font-size: 10px; font-weight: 800;
+    }
+    .nav-item.active { color: var(--accent); background: var(--accent-dim); }
+    .nav-item svg { width: 19px; height: 19px; }
+
+    /* ==================== MODALS & TOASTS ==================== */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-card {
+      background: var(--card); border: 1px solid var(--border-strong);
+      border-radius: 18px; width: 100%; max-width: 440px; max-height: 88vh;
+      overflow-y: auto; padding: 15px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.8);
+    }
+    .toast-stack {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+      z-index: 80; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none;
+    }
+    .toast {
+      background: var(--card-elev); border: 1px solid var(--accent); color: var(--accent);
+      padding: 8px 14px; border-radius: 99px; font-size: 12px; font-weight: 800;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72); white-space: nowrap;
+      animation: floatUp 0.2s ease;
+    }
+    .toast.xp { border-color: var(--gold); color: var(--gold); }
+    .toast.error { border-color: var(--danger); color: var(--danger); }
+    @keyframes floatUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .text-xs { font-size: 11px; }
+    .text-sm { font-size: 13px; }
+    .text-muted { color: var(--muted); }
+    .text-dim { color: var(--dim); }
+    .text-accent { color: var(--accent); }
+    .text-gold { color: var(--gold); }
+    .text-danger { color: var(--danger); }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .divider { height: 1px; background: var(--border); margin: 4px 0; }
+    .empty-state { border: 1px dashed var(--border-strong); border-radius: var(--radius); padding: 15px 12px; text-align: center; color: var(--dim); font-size: 12px; }
+  </style>
+</head>
+<body data-theme="pitch-emerald">
+
+  <!-- ==================== TOP CAREER HUD ==================== -->
+  <header class="rpg-hud">
+    <div class="hud-inner">
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="crest-badge" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L4 5v6c0 5.5 3.4 9.7 8 11 4.6-1.3 8-5.5 8-11V5l-8-3z"/>
+              <circle cx="12" cy="11" r="2.8"/>
+            </svg>
+          </div>
+          <div class="hud-identity">
+            <div class="hud-app-row">
+              <span id="hudAppName" class="hud-app-name">BOX2BOX</span>
+              <span class="season-pill">2027</span>
+              <span id="hudLevelPill" class="lv-pill">LV 1</span>
+            </div>
+            <div id="hudSubLine" class="hud-sub">Bronze Prospect • Academy Prospect</div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div id="hudOvrPill" class="ovr-hud-pill">45 OVR</div>
+          <div id="hudStreakPill" class="streak-pill">🔥 1.0x</div>
+          <button class="icon-btn" onclick="openProfileModal()" aria-label="Settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="xp-row">
+        <div class="xp-track"><div id="hudXpFill" class="xp-fill" style="width:0%"></div></div>
+        <div id="hudXpText" class="xp-label">0 / 150 XP</div>
+      </div>
+    </div>
+  </header>
+
+  <div id="toastStack" class="toast-stack"></div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="main-wrap">
+
+    <!-- ==================== TAB 1: CAREER ==================== -->
+    <section id="tab-career" class="stack">
+      <div class="segmented">
+        <button id="careerSubCard" class="seg-btn active" onclick="setCareerSub('card')">Card &amp; Quests</button>
+        <button id="careerSubAwards" class="seg-btn" onclick="setCareerSub('awards')">Awards (34+)</button>
+        <button id="careerSubLocker" class="seg-btn" onclick="setCareerSub('locker')">Locker Room</button>
+      </div>
+
+      <!-- SUB-TAB 1A: CARD & QUESTS -->
+      <div id="career-panel-card" class="stack">
+        <!-- RED CARD PENALTY ZONE -->
+        <div id="redCardBanner" class="card card-redcard stack-sm hidden"></div>
+
+        <!-- 2027 FIFA MIDFIELDER CARD -->
+        <div class="fifa-card-wrap"><div id="fifaPlayerCard" class="fifa-card card-tier-bronze"></div></div>
+
+        <!-- 2027 SEASON ARC -->
+        <div class="card stack-sm">
+          <div class="row-between">
+            <span class="card-title">2027 Full-Season OVR Arc</span>
+            <span id="seasonArcBadge" class="badge badge-gold">45 / 95 OVR</span>
+          </div>
+          <div class="progress-track" style="height:8px;"><div id="seasonArcFill" class="progress-fill" style="width:0%; background:linear-gradient(90deg, #cd7f32, #fbbf24, #38bdf8);"></div></div>
+          <div class="row-between text-xs text-dim font-bold" style="font-size:10px;">
+            <span>Kickoff 45</span><span>M3 58</span><span>M6 70</span><span>M9 82</span><span>M12 95+</span>
+          </div>
+        </div>
+
+        <!-- SMOKE-FREE COUNTER WIDGET -->
+        <div class="card stack-sm" id="smokeFreeWidget"></div>
+
+        <!-- FORM STREAK MULTIPLIER LADDER -->
+        <div class="card stack-sm">
+          <div class="row-between">
+            <span class="card-title">Form Streak Multiplier</span>
+            <button class="btn btn-xs btn-danger" onclick="triggerManualRedCard()">🟥 Extra-Time Penalty</button>
+          </div>
+          <div id="streakLadderBox" class="streak-ladder"></div>
+          <div id="streakNextHint" class="text-xs text-muted"></div>
+        </div>
+
+        <!-- EDITABLE DAILY QUESTS -->
+        <div class="card stack-sm">
+          <div class="row-between">
+            <span class="card-title">Daily Quests</span>
+            <div class="row" style="gap:5px;">
+              <span id="dailyQuestsBadge" class="badge badge-accent">0 / 6</span>
+              <button class="btn btn-xs btn-primary" onclick="openQuestModal()">+ Add Quest</button>
+            </div>
+          </div>
+          <div id="dailyQuestsList" class="stack-sm"></div>
+          <div id="allClearBanner"></div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 1B: AWARDS (34+ TIERED MILESTONES + EDITOR) -->
+      <div id="career-panel-awards" class="stack hidden">
+        <div class="card stack-sm">
+          <div class="row-between">
+            <div>
+              <span class="card-title text-gold">2027 Season Awards</span>
+              <div id="awardsCountSub" class="text-xs text-muted">0 / 34 Unlocked</div>
+            </div>
+            <button class="btn btn-sm btn-gold" onclick="openAwardModal()">+ New Award</button>
+          </div>
+          <div id="awardCatPills" class="row wrap" style="gap:5px;"></div>
+        </div>
+        <div id="awardsList" class="stack-sm"></div>
+      </div>
+
+      <!-- SUB-TAB 1C: LOCKER ROOM (6 THEMES + 25+ TITLES + CUSTOM TITLES) -->
+      <div id="career-panel-locker" class="stack hidden">
+        <div class="card stack-sm">
+          <span class="card-title">6 Unlockable Stadium Themes</span>
+          <div id="lockerThemesList" class="stack-sm"></div>
+        </div>
+        <div class="card stack-sm">
+          <div class="row-between">
+            <span class="card-title">Player Titles (Card Ribbon)</span>
+            <button class="btn btn-xs btn-gold" onclick="openModal('customTitleModal')">+ Custom Title</button>
+          </div>
+          <div id="lockerTitlesList" class="stack-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TRAIN ==================== -->
+    <section id="tab-train" class="stack hidden">
+      <div class="date-bar">
+        <button class="date-arrow" onclick="shiftDate(-1)">‹</button>
+        <input type="date" id="trainDateInput" class="date-input" onchange="onDateChange(this.value)" />
+        <button class="date-arrow" onclick="shiftDate(1)">›</button>
+      </div>
+
+      <!-- Collapsible Rest Timer -->
+      <div class="rest-bar stack-sm">
+        <div class="row-between">
+          <div class="row" style="gap:6px;">
+            <span class="text-xs font-extrabold text-accent">⏱ REST</span>
+            <span id="timerDisplay" class="mono font-extrabold" style="font-size:15px;">01:30</span>
+          </div>
+          <div class="row" style="gap:5px;">
+            <button id="timerPlayBtn" class="btn btn-xs btn-primary" onclick="toggleTimer()">▶ Start</button>
+            <button class="btn btn-xs btn-secondary" onclick="addTimerSec(15)">+15s</button>
+            <button class="btn btn-xs btn-secondary" onclick="resetTimer()">↺</button>
+            <button class="btn btn-xs btn-secondary" onclick="toggleTimerPresets()">Presets</button>
+          </div>
+        </div>
+        <div id="timerPresetRow" class="hidden row wrap" style="gap:5px;">
+          <button class="chip timer-preset" data-sec="45" onclick="setTimerPreset(45)">45s</button>
+          <button class="chip timer-preset" data-sec="60" onclick="setTimerPreset(60)">60s</button>
+          <button class="chip timer-preset active-accent" data-sec="90" onclick="setTimerPreset(90)">90s</button>
+          <button class="chip timer-preset" data-sec="120" onclick="setTimerPreset(120)">2m</button>
+        </div>
+      </div>
+
+      <!-- Strength Set Logger -->
+      <div class="card stack-sm">
+        <div class="row-between">
+          <span class="card-title">Exercise</span>
+          <div class="row" style="gap:5px;">
+            <button class="btn btn-xs btn-secondary" onclick="toggleManageExercises()">Manage</button>
+            <button class="btn btn-xs btn-primary" onclick="openExerciseModal()">+ Add Exercise</button>
+          </div>
+        </div>
+        <div id="manageExercisesPanel" class="hidden stack-sm" style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:12px; padding:9px;">
+          <input type="text" id="manageExFilter" class="input" placeholder="Filter saved exercises..." oninput="renderManageExercises()" />
+          <div id="manageExercisesList" class="stack-sm" style="max-height:170px; overflow-y:auto;"></div>
+        </div>
+        <div class="dropdown-wrap">
+          <input type="text" id="exSearchInput" class="input" placeholder="Type a new exercise name or pick saved..." autocomplete="off"
+            onfocus="openExDropdown()" oninput="onExSearchInput(this.value)" />
+          <div id="exDropdown" class="dropdown-menu hidden"></div>
+        </div>
+        <div id="exEmptyHint" class="hidden text-xs text-muted" style="background:var(--input); border:1px dashed var(--border-strong); border-radius:10px; padding:8px 10px;">
+          No exercises saved yet. Type any exercise name above and tap <strong>Log Set</strong> to auto-save it, or tap <strong>+ Add Exercise</strong>.
+        </div>
+
+        <div id="unilateralCue" class="hidden text-xs font-extrabold text-gold" style="background:var(--gold-dim); border:1px solid rgba(245,158,11,0.4); border-radius:9px; padding:6px 9px;">
+          ⚡ Unilateral Exercise: Start Left → Match Right
+        </div>
+
+        <!-- LIVE BEAT LAST PR ENGINE -->
+        <div id="beatPrBanner" class="pr-target-box hidden stack-sm" style="gap:3px;"></div>
+
+        <div>
+          <span class="field-label">Set Mode</span>
+          <div class="segmented" id="setModeSwitcher">
+            <button class="seg-btn active" data-mode="standard" onclick="setLiftMode('standard')">Standard</button>
+            <button class="seg-btn" data-mode="drop" onclick="setLiftMode('drop')">Drop-Set</button>
+            <button class="seg-btn" data-mode="perrep" onclick="setLiftMode('perrep')">Per-Rep</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="field-label">Side</span>
+          <div class="segmented" id="sideSelector">
+            <button class="seg-btn active" data-side="Both" onclick="setLiftSide('Both')">Both</button>
+            <button class="seg-btn" data-side="Left" onclick="setLiftSide('Left')">Left ⚡</button>
+            <button class="seg-btn" data-side="Right" onclick="setLiftSide('Right')">Right</button>
+          </div>
+        </div>
+
+        <div id="setBuilderContainer" class="stack-sm"></div>
+
+        <input type="text" id="liftNotesInput" class="input" placeholder="Optional notes (RPE, paused, tempo)..." />
+        <button id="logSetBtn" class="btn btn-primary btn-full" onclick="logLiftSet()">Log Set (+10 PHY XP)</button>
+      </div>
+
+      <div class="stack-sm">
+        <div class="row-between">
+          <span class="card-title">Today's Sets</span>
+          <span id="liftDaySummary" class="text-xs font-extrabold text-accent">0 sets • 0 kg</span>
+        </div>
+        <div id="todayLiftList" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PITCH ==================== -->
+    <section id="tab-pitch" class="stack hidden">
+      <div class="date-bar">
+        <button class="date-arrow" onclick="shiftDate(-1)">‹</button>
+        <input type="date" id="pitchDateInput" class="date-input" onchange="onDateChange(this.value)" />
+        <button class="date-arrow" onclick="shiftDate(1)">›</button>
+      </div>
+
+      <!-- 4 Live Engine Progress Meters -->
+      <div class="card card-glow stack-sm" id="pitchMetersCard"></div>
+
+      <div class="card stack-sm">
+        <span class="card-title">One-Tap Pitch Presets</span>
+        <div class="row wrap" style="gap:5px;">
+          <button class="chip active-gold" onclick="applyCardioPreset('hill')">⛰️ Lvl 15 Hill Climb</button>
+          <button class="chip active-accent" onclick="applyCardioPreset('zone2')">🏃 Zone 2 Treadmill 1%</button>
+          <button class="chip" onclick="applyCardioPreset('outdoor')">🌳 Outdoor Run</button>
+          <button class="chip" onclick="applyCardioPreset('intervals')">⚡ Midfield Intervals</button>
+          <button class="chip" onclick="applyCardioPreset('match')">⚽ Football Match</button>
+        </div>
+
+        <div>
+          <label class="field-label">Activity</label>
+          <select id="cardioType" class="select">
+            <option value="Incline Walk">Incline Walk</option>
+            <option value="Treadmill Run">Treadmill Run</option>
+            <option value="Outdoor Run">Outdoor Run</option>
+            <option value="Midfield Intervals">Midfield Intervals</option>
+            <option value="Football Match">Football Match</option>
+          </select>
+        </div>
+        <div class="grid-3">
+          <div><label class="field-label">Duration (min)</label><input type="number" step="0.5" id="cardioDuration" class="input input-center" value="15" /></div>
+          <div><label class="field-label">Speed (km/h)</label><input type="number" step="0.1" id="cardioSpeed" class="input input-center" value="4.0" /></div>
+          <div><label class="field-label">Incline (Lvl)</label><input type="number" step="0.5" id="cardioIncline" class="input input-center" value="15" /></div>
+        </div>
+        <div><label class="field-label">Notes</label><input type="text" id="cardioNotes" class="input" placeholder="e.g., Hands off rails, nasal breathing" /></div>
+        <button class="btn btn-primary btn-full" onclick="logCardioSession()">Log Pitch Session (+2 STA XP / min)</button>
+      </div>
+
+      <div class="stack-sm">
+        <div class="row-between">
+          <span class="card-title">Pitch Log History</span>
+          <span id="cardioDaySummary" class="text-xs font-extrabold text-gold">0 min today</span>
+        </div>
+        <div id="todayCardioList" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: FUEL ==================== -->
+    <section id="tab-fuel" class="stack hidden">
+      <div class="date-bar">
+        <button class="date-arrow" onclick="shiftDate(-1)">‹</button>
+        <input type="date" id="fuelDateInput" class="date-input" onchange="onDateChange(this.value)" />
+        <button class="date-arrow" onclick="shiftDate(1)">›</button>
+      </div>
+
+      <div class="card stack-sm">
+        <div class="row-between">
+          <span class="card-title">Daily Fuel Targets</span>
+          <span id="targetSummaryBadge" class="badge badge-accent">2500 kcal • 140g P</span>
+        </div>
+        <div class="grid-3" id="dayModePills">
+          <button class="chip active-accent" data-mode="lift" onclick="setDayMode('lift')">Lift Day</button>
+          <button class="chip" data-mode="liftRun" onclick="setDayMode('liftRun')">Lift + Run</button>
+          <button class="chip" data-mode="rest" onclick="setDayMode('rest')">Rest Day</button>
+        </div>
+        <div class="grid-2" id="macroSummaryGrid"></div>
+      </div>
+
+      <div class="card stack-sm">
+        <div class="row-between">
+          <span class="card-title">Food Library</span>
+          <button class="btn btn-xs btn-secondary" onclick="toggleManageLibrary()">Manage</button>
+        </div>
+        <div id="fuelEmptyBanner" class="hidden text-xs text-muted" style="background:var(--input); border:1px dashed var(--border-strong); border-radius:11px; padding:10px; text-align:center;">
+          Your Food Library is empty. Add your first dish manually or paste dishes in bulk below.
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-sm btn-primary" onclick="openManualDishModal()">+ Add Dish (Manual)</button>
+          <button class="btn btn-sm btn-amber" onclick="openImportDishModal()">📥 Import Dish (Paste)</button>
+        </div>
+        <div id="manageLibraryPanel" class="hidden stack-sm" style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:12px; padding:9px;">
+          <input type="text" id="manageLibFilter" class="input" placeholder="Filter saved dishes..." oninput="renderManageLibrary()" />
+          <div id="manageLibraryList" class="stack-sm" style="max-height:190px; overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <div class="card stack-sm">
+        <span class="card-title">Log Meal (+5 FUL XP)</span>
+        <div class="row wrap" id="mealSlotPills" style="gap:5px;"></div>
+        <div class="dropdown-wrap">
+          <input type="text" id="foodSearchInput" class="input" placeholder="Search your saved dishes..." autocomplete="off"
+            onfocus="openFoodDropdown()" oninput="renderFoodDropdown(this.value)" />
+          <div id="foodDropdown" class="dropdown-menu hidden"></div>
+        </div>
+
+        <div id="foodQuantityPanel" class="stack-sm hidden" style="background:rgba(0,0,0,0.28); border:1px solid var(--border); border-radius:12px; padding:10px;">
+          <div class="row-between">
+            <div>
+              <div id="selFoodName" class="text-sm font-extrabold"></div>
+              <div id="selFoodBaseInfo" class="text-xs text-muted"></div>
+            </div>
+            <span id="selFoodUnitBadge" class="badge badge-accent"></span>
+          </div>
+          <div id="portionChips" class="row wrap" style="gap:5px;"></div>
+          <div class="row">
+            <div class="flex-1">
+              <label class="field-label">Quantity (<span id="qtyUnitLabel">g</span>)</label>
+              <input type="number" step="any" id="foodQtyInput" class="input input-center" oninput="updateLiveMacroPreview()" />
+            </div>
+            <button class="btn btn-primary" style="margin-top:16px; min-width:104px;" onclick="logFoodEntry()">Log Meal</button>
+          </div>
+          <div id="liveMacroPreview" class="text-xs font-extrabold" style="text-align:center; background:var(--accent-dim); border:1px solid var(--accent-glow); border-radius:10px; padding:8px;"></div>
+        </div>
+
+        <button class="btn btn-sm btn-secondary btn-full" onclick="copyYesterdayMeals()">📋 Copy Yesterday's Meals</button>
+      </div>
+
+      <div class="stack-sm">
+        <div class="row-between">
+          <span class="card-title">Today's Fuel</span>
+          <span id="mealsCountLabel" class="text-xs font-bold text-muted">0 items</span>
+        </div>
+        <div id="todayMealsList" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: VAULT ==================== -->
+    <section id="tab-vault" class="stack hidden">
+      <div class="segmented">
+        <button id="vaultSubPr" class="seg-btn active" onclick="setVaultSub('pr')">PR Vault</button>
+        <button id="vaultSubSym" class="seg-btn" onclick="setVaultSub('sym')">Symmetry</button>
+        <button id="vaultSubTrends" class="seg-btn" onclick="setVaultSub('trends')">Trends &amp; Backup</button>
+      </div>
+
+      <!-- SUB-TAB 5A: PR VAULT -->
+      <div id="vault-panel-pr" class="stack">
+        <div class="card card-glow stack-sm">
+          <div class="row-between">
+            <span class="card-title text-gold">🏆 PR Vault — Hall of Records</span>
+            <button class="btn btn-xs btn-amber" onclick="openManualPrModal()">+ Seed PR</button>
+          </div>
+          <div id="prVaultSummaryGrid" class="grid-3" style="text-align:center;"></div>
+          <input type="text" id="prSearchInput" class="input" placeholder="Search exercise records..." oninput="renderPrVault()" />
+          <div id="prVaultList" class="stack-sm"></div>
+        </div>
+        <div class="card stack-sm">
+          <span class="card-title">PR Breakthrough Timeline</span>
+          <div id="prTimelineList" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 5B: SYMMETRY -->
+      <div id="vault-panel-sym" class="stack hidden">
+        <div class="card stack-sm">
+          <div class="row-between">
+            <span class="card-title">Left vs. Right Symmetry Tracker</span>
+            <span class="badge badge-gold">Close Left-Arm Gap</span>
+          </div>
+          <div id="symmetryTrackerBox" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 5C: TRENDS & BACKUP -->
+      <div id="vault-panel-trends" class="stack hidden">
+        <div class="card stack-sm">
+          <div class="row-between">
+            <span class="card-title">Exercise Strength Progression</span>
+            <span class="text-xs"><span class="text-accent font-bold">● Max kg</span> &nbsp;<span class="text-gold font-bold">● e1RM</span></span>
+          </div>
+          <select id="trendExerciseSelect" class="select" onchange="renderLiftChart()"></select>
+          <div id="liftChartBox" class="chart-wrap"></div>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="row-between">
+            <span class="card-title">10-Day Calories &amp; Protein</span>
+            <span class="text-xs text-gold font-bold">Target Line</span>
+          </div>
+          <div id="kcalChartBox" class="chart-wrap"></div>
+          <div id="proteinChartBox" class="chart-wrap"></div>
+        </div>
+
+        <div class="card stack-sm">
+          <span class="card-title">Coach Report &amp; Full Offline Backup</span>
+          <button class="btn btn-primary btn-full" onclick="copyCoachReport()">📋 Copy 7-Day Coach Report</button>
+          <div class="grid-3">
+            <button class="btn btn-xs btn-secondary" onclick="exportWorkoutsCSV()">Lifts CSV</button>
+            <button class="btn btn-xs btn-secondary" onclick="exportCardioCSV()">Pitch CSV</button>
+            <button class="btn btn-xs btn-secondary" onclick="exportMealsCSV()">Meals CSV</button>
+          </div>
+          <div class="grid-2">
+            <button class="btn btn-sm btn-secondary" onclick="downloadBackupJSON()">⬇️ Export JSON</button>
+            <label class="btn btn-sm btn-secondary" style="cursor:pointer;">
+              ⬆️ Import JSON
+              <input type="file" accept=".json" class="hidden" onchange="importBackupFile(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FIXED 5-TAB BOTTOM NAV ==================== -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" id="nav-career" onclick="switchTab('career')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 5v6c0 5.5 3.4 9.7 8 11 4.6-1.3 8-5.5 8-11V5l-8-3z"/><circle cx="12" cy="11" r="2.8"/></svg>
+        <span>Career</span>
+      </button>
+      <button class="nav-item" id="nav-train" onclick="switchTab('train')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11m-11 11h11M4 10v4m16-4v4M7 7v10m10-10v10M7 12h10"/></svg>
+        <span>Train</span>
+      </button>
+      <button class="nav-item" id="nav-pitch" onclick="switchTab('pitch')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span>Pitch</span>
+      </button>
+      <button class="nav-item" id="nav-fuel" onclick="switchTab('fuel')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3v7"/></svg>
+        <span>Fuel</span>
+      </button>
+      <button class="nav-item" id="nav-vault" onclick="switchTab('vault')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6m12 5h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22m7-7.34V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>
+        <span>Vault</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Profile & Settings Modal -->
+  <div id="profileModal" class="modal-backdrop hidden">
+    <div class="modal-card stack-sm">
+      <h3 class="font-extrabold">Player Profile &amp; Settings</h3>
+      <div class="grid-2">
+        <div><label class="field-label">App Name</label><input type="text" id="setAppName" class="input" /></div>
+        <div><label class="field-label">Player Name</label><input type="text" id="setPlayerName" class="input" /></div>
+        <div><label class="field-label">Position</label><input type="text" id="setPosition" class="input input-center" maxlength="4" /></div>
+        <div><label class="field-label">Jersey #</label><input type="number" id="setJerseyNum" class="input input-center" min="1" max="99" /></div>
+        <div><label class="field-label">Protein Target (g)</label><input type="number" id="setProteinTarget" class="input input-center" /></div>
+        <div><label class="field-label">Lift Day (kcal)</label><input type="number" id="setKcalLift" class="input input-center" /></div>
+        <div><label class="field-label">Lift + Run (kcal)</label><input type="number" id="setKcalLiftRun" class="input input-center" /></div>
+        <div><label class="field-label">Rest Day (kcal)</label><input type="number" id="setKcalRest" class="input input-center" /></div>
+        <div style="grid-column:span 2;"><label class="field-label">Smoke-Free Start</label><input type="date" id="setSmokeStart" class="input" style="color-scheme:dark;" /></div>
+      </div>
+      <div class="row-between" style="background:var(--input); padding:9px 11px; border-radius:11px; border:1px solid var(--border);">
+        <span class="text-sm font-bold">Stadium Audio Effects</span>
+        <input type="checkbox" id="setSoundEnabled" style="width:19px; height:19px; accent-color:var(--accent);" />
+      </div>
+      <div class="row">
+        <button class="btn btn-sm btn-secondary flex-1" onclick="downloadBackupJSON()">⬇️ Backup JSON</button>
+        <button class="btn btn-sm btn-danger flex-1" onclick="openModal('confirmResetModal')">Factory Reset All Data</button>
+      </div>
+      <div class="row">
+        <button class="btn btn-secondary flex-1" onclick="closeModal('profileModal')">Cancel</button>
+        <button class="btn btn-primary flex-1" onclick="saveProfileSettings()">Save</button>
+      </div>
+    </div>
+  </div>
+  <!-- Add / Edit Exercise Modal -->
+  <div id="addExerciseModal" class="modal-backdrop hidden">
+    <div class="modal-card stack-sm">
+      <h3 id="exModalTitle" class="font-extrabold">Add Exercise</h3>
+      <input type="hidden" id="editExId" />
+      <div><label class="field-label">Exercise Name</label><input type="text" id="newExName" class="input" placeholder="e.g., Incline Dumbbell Press" /></div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Muscle Group</label>
+          <select id="newExMuscle" class="select">
+            <option value="Chest">Chest</option><option value="Back">Back</option><option value="Shoulders">Shoulders</option>
+            <option value="Arms">Arms</option><option value="Legs">Legs</option><option value="Core">Core</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Default Side</label>
+          <select id="newExSide" class="select">
+            <option value="Both">Both</option><option value="Left">Left ⚡</option><option value="Right">Right</option>
+          </select>
+        </div>
+      </div>
+      <div><label class="field-label">Notes (Optional)</label><input type="text" id="newExNotes" class="input" placeholder="e.g., Start Left, match Right" /></div>
+      <div class="row">
+        <button class="btn btn-secondary flex-1" onclick="closeModal('addExerciseModal')">Cancel</button>
+        <button class="btn btn-primary flex-1" onclick="saveNewExercise()">Save Exercise</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Quest Editor Modal -->
+  <div id="questModal" class="modal-backdrop hidden">
+    <div class="modal-card stack-sm">
+      <h3 id="questModalTitle" class="font-extrabold">Add Daily Quest</h3>
+      <input type="hidden" id="qEditId" />
+      <div><label class="field-label">Quest Name</label><input type="text" id="qName" class="input" placeholder="e.g., 10-Min Stretching" /></div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Stat</label>
+          <select id="qStat" class="select">
+            <option value="PHY">PHY (Strength)</option><option value="STA">STA (Cardio)</option>
+            <option value="FUL">FUL (Nutrition)</option><option value="DIS">DIS (Discipline)</option>
+            <option value="POW">POW (Power)</option><option value="SYM">SYM (Symmetry)</option>
+          </select>
+        </div>
+        <div><label class="field-label">XP Reward</label><input type="number" id="qXp" class="input input-center" value="25" /></div>
+      </div>
+      <div>
+        <label class="field-label">Tracking Type</label>
+        <select id="qType" class="select" onchange="toggleQuestTargetField()">
+          <option value="manual">Manual Check-In</option>
+          <option value="sets_today">Auto: Sets Today >= N</option>
+          <option value="left_sets_today">Auto: Left-Arm Sets Today >= N</option>
+          <option value="cardio_mins_today">Auto: Cardio Mins Today >= N</option>
+          <option value="meals_today">Auto: Meals Logged Today >= N</option>
+          <option value="protein_today">Auto: Hit Daily Protein Target</option>
+          <option value="kcal_today">Auto: Hit Daily Calorie Target</option>
+        </select>
+      </div>
+      <div id="qTargetWrap" class="hidden">
+        <label class="field-label">Target Value (N)</label>
+        <input type="number" id="qTarget" class="input input-center" value="1" />
+      </div>
+      <div class="row-between" style="background:var(--input); padding:8px 10px; border-radius:10px; border:1px solid var(--border);">
+        <span class="text-xs font-bold">Active Daily Quest</span>
+        <input type="checkbox" id="qActive" checked style="width:18px; height:18px; accent-color:var(--accent);" />
+      </div>
+      <div class="row">
+        <button class="btn btn-secondary flex-1" onclick="closeModal('questModal')">Cancel</button>
+        <button class="btn btn-primary flex-1" onclick="saveQuest()">Save Quest</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Award Milestone Editor Modal -->
+  <div id="awardModal" class="modal-backdrop hidden">
+    <div class="modal-card stack-sm">
+      <h3 id="awardModalTitle" class="font-extrabold text-gold">Create Award Milestone</h3>
+      <input type="hidden" id="aEditId" />
+      <div><label class="field-label">Award Name</label><input type="text" id="aName" class="input" placeholder="e.g., Hit 34 kg SMM on InBody" /></div>
+      <div><label class="field-label">Description</label><input type="text" id="aDesc" class="input" placeholder="e.g., Verify on InBody 260 scan" /></div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Category</label>
+          <select id="aCat" class="select">
+            <option value="Smoke-Free">Smoke-Free</option><option value="Lifting">Lifting</option>
+            <option value="Pitch">Pitch</option><option value="Fuel">Fuel</option>
+            <option value="PRs & Form">PRs &amp; Form</option><option value="Custom">Custom</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Difficulty Tier</label>
+          <select id="aTier" class="select">
+            <option value="Easy">Easy (Bronze)</option><option value="Medium">Medium (Silver)</option>
+            <option value="Hard">Hard (Gold)</option><option value="Brutal">Brutal (Diamond)</option>
+            <option value="Mythic">Mythic (Icon)</option>
+          </select>
+        </div>
+        <div><label class="field-label">XP Reward</label><input type="number" id="aXp" class="input input-center" value="250" /></div>
+        <div><label class="field-label">Title Unlocked (Optional)</label><input type="text" id="aTitle" class="input" placeholder="e.g., InBody Titan" /></div>
+      </div>
+      <div>
+        <label class="field-label">Condition Type</label>
+        <select id="aMetric" class="select" onchange="toggleAwardTargetField()">
+          <option value="manual">Manual Milestone (Tap to Achieve)</option>
+          <option value="smokeFreeDays">Auto: Smoke-Free Days</option>
+          <option value="totalSets">Auto: Total Sets Logged</option>
+          <option value="totalCardioMins">Auto: Total Cardio Mins</option>
+          <option value="maxSingleRunMins">Auto: Longest Single Run/Match (min)</option>
+          <option value="maxHillLvl15Mins">Auto: Best Lvl 15 Hill Climb (min)</option>
+          <option value="fuelTargetDays">Auto: Fuel Target Days</option>
+          <option value="totalPRs">Auto: Total PRs Broken</option>
+          <option value="leftLeadSets">Auto: Left-Arm Lead Sets</option>
+          <option value="bestStreak">Auto: Best Form Streak (days)</option>
+          <option value="penaltiesCleared">Auto: Red Card Penalties Cleared</option>
+          <option value="ovr">Auto: FIFA Card OVR</option>
+        </select>
+      </div>
+      <div id="aTargetWrap" class="hidden">
+        <label class="field-label">Target Number</label>
+        <input type="number" id="aTarget" class="input input-center" value="10" />
+      </div>
+      <div class="row">
+        <button class="btn btn-secondary flex-1" onclick="closeModal('awardModal')">Cancel</button>
+        <button class="btn btn-gold flex-1" onclick="saveAward()">Save Award</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Title Modal -->
+  <div id="customTitleModal" class="modal-backdrop hidden">
+    <div class="modal-card stack-sm">
+      <h3 class="font-extrabold text-gold">Create Custom Title</h3>
+      <input type="text" id="customTitleInput" class="input" placeholder="e.g., Bilaspur #8, Relentless..." />
+      <div class="row">
+        <button class="btn btn-secondary flex-1" onclick="closeModal('customTitleModal')">Cancel</button>
+        <button class="btn btn-gold flex-1" onclick="saveCustomTitle()">Add &amp; Equip</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Exercise Modal -->
+  <div id="addExerciseModal" class="modal-backdrop hidden">
+    <div class="modal-card stack-sm">
+      <h3 class="font-extrabold">Add Custom Exercise</h3>
+      <div><label class="field-label">Exercise Name</label><input type="text" id="newExName" class="input" placeholder="e.g., Cable Face Pull" /></div>
+      <div>
+        <label class="field-label">Muscle Group</label>
+        <select id="newExMuscle" class="select">
+          <option value="Chest">Chest</option><option value="Back">Back</option><option value="Shoulders">Shoulders</option>
+          <option value="Arms">Arms</option><option value="Legs">Legs</option><option value="Core">Core</option>
+        </select>
+      </div>
+      <div class="row-between" style="background:var(--input); padding:8px 10px; border-radius:10px; border:1px solid var(--border);">
+        <span class="text-xs font-bold">Unilateral (auto-defaults to Left)</span>
+        <input type="checkbox" id="newExUni" style="width:18px; height:18px; accent-color:var(--accent);" />
+      </div>
+      <div class="row">
+        <button class="btn btn-secondary flex-1" onclick="closeModal('addExerciseModal')">Cancel</button>
+        <button class="btn btn-primary flex-1" onclick="saveNewExercise()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Seed Manual PR Modal -->
+  <div id="manualPrModal" class="modal-backdrop hidden">
+    <div class="modal-card stack-sm">
+      <h3 class="font-extrabold text-gold">Seed Baseline PR</h3>
+      <div><label class="field-label">Exercise</label><select id="mPrExercise" class="select"></select></div>
+      <div class="grid-3">
+        <div><label class="field-label">Side</label><select id="mPrSide" class="select"><option value="Both">Both</option><option value="Left">Left</option><option value="Right">Right</option></select></div>
+        <div><label class="field-label">Weight (kg)</label><input type="number" step="0.5" id="mPrWeight" class="input input-center" value="20" /></div>
+        <div><label class="field-label">Reps</label><input type="number" id="mPrReps" class="input input-center" value="8" /></div>
+      </div>
+      <div class="row">
+        <button class="btn btn-secondary flex-1" onclick="closeModal('manualPrModal')">Cancel</button>
+        <button class="btn btn-gold flex-1" onclick="saveManualPr()">Save PR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual Dish Modal -->
+  <div id="manualDishModal" class="modal-backdrop hidden">
+    <div class="modal-card stack-sm">
+      <h3 id="manualDishTitle" class="font-extrabold">Add Dish (Manual)</h3>
+      <input type="hidden" id="editDishId" />
+      <div class="grid-2">
+        <div style="grid-column:span 2;"><label class="field-label">Dish Name</label><input type="text" id="mDishName" class="input" placeholder="e.g., Egg Bhurji" /></div>
+        <div><label class="field-label">Category</label><input type="text" id="mDishCat" class="input" value="Meal" /></div>
+        <div><label class="field-label">Unit</label><select id="mDishUnit" class="select"><option value="g">g</option><option value="ml">ml</option><option value="pc">pc</option><option value="scoop">scoop</option><option value="bowl">bowl</option></select></div>
+        <div><label class="field-label">Base Qty</label><input type="number" step="any" id="mDishBase" class="input input-center" value="100" /></div>
+        <div><label class="field-label">Calories</label><input type="number" step="any" id="mDishKcal" class="input input-center" /></div>
+        <div><label class="field-label">Protein (g)</label><input type="number" step="any" id="mDishProt" class="input input-center" /></div>
+        <div><label class="field-label">Carbs (g)</label><input type="number" step="any" id="mDishCarbs" class="input input-center" /></div>
+        <div><label class="field-label">Fat (g)</label><input type="number" step="any" id="mDishFat" class="input input-center" /></div>
+        <div><label class="field-label">Notes</label><input type="text" id="mDishNotes" class="input" /></div>
+      </div>
+      <div class="row">
+        <button class="btn btn-secondary flex-1" onclick="closeModal('manualDishModal')">Cancel</button>
+        <button class="btn btn-primary flex-1" onclick="saveManualDish()">Save Dish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Dish (Paste) Modal -->
+  <div id="importDishModal" class="modal-backdrop hidden">
+    <div class="modal-card stack-sm">
+      <div class="row-between">
+        <h3 class="font-extrabold">Import Dish (Paste)</h3>
+        <button class="btn btn-xs btn-secondary" onclick="fillImportSample()">Sample</button>
+      </div>
+      <p class="text-xs text-muted">Pipe format:<br /><span class="mono text-accent">Dish Name | Category | BaseQty | Unit | Kcal | P | C | F | Notes</span><br />Or paste a JSON array.</p>
+      <textarea id="importPasteBox" class="textarea mono" placeholder="Besan Chilla | Meal | 100 | g | 220 | 11 | 28 | 7 | 1 chilla ~70g" oninput="parseImportPreview()"></textarea>
+      <div id="importStatusLine" class="text-xs font-bold text-muted">Paste dish lines above to preview.</div>
+      <div id="importPreviewWrap" class="preview-table-wrap hidden"></div>
+      <div class="row">
+        <button class="btn btn-secondary flex-1" onclick="closeModal('importDishModal')">Cancel</button>
+        <button id="importConfirmBtn" class="btn btn-primary flex-1" onclick="commitImportedDishes()" disabled>Import All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== CONSTANTS & CLEAN SLATE DEFAULTS ====================
+    const STORAGE_KEY = 'box2box_2027_fresh_v1';
+
+    const DEFAULT_EXERCISES = [];
+    const DEFAULT_FOODS = [];
+
+    const DEFAULT_QUESTS = [
+// ... existing code ... -->
+    // ==================== STATE ====================
+    function createFreshState() {
+      return {
+        profile: {
+          appName: 'BOX2BOX', playerName: 'KSHITIZ', position: 'CM', jerseyNum: 8,
+          kcalLift: 2500, kcalLiftRun: 2750, kcalRest: 2350, proteinTarget: 140,
+          smokeStartDate: '', soundEnabled: true
+        },
+        rpg: {
+          level: 1, xp: 0, totalXp: 0, streak: 0, bestStreak: 0, lastActiveDate: '',
+          activeRedCard: null, penaltiesCleared: 0,
+          equippedTheme: 'pitch-emerald', equippedTitle: 'Academy Prospect',
+          customTitles: [],
+          claimedQuests: {}, // { date: [questIds] }
+          unlockedAwards: [], // [awardIds]
+          smokeFreeDates: [],
+          mealXpCounts: {},
+          prsBroken: 0
+        },
+        quests: JSON.parse(JSON.stringify(DEFAULT_QUESTS)),
+        awards: JSON.parse(JSON.stringify(DEFAULT_AWARDS)),
+        prVault: {},
+        prTimeline: [],
+        exercises: [],
+        foods: [],
+        dayModes: {},
+        lifts: [],
+        cardio: [],
+        meals: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createFreshState();
+        const p = JSON.parse(raw), f = createFreshState();
+        return {
+          profile: { ...f.profile, ...(p.profile || {}) },
+          rpg: {
+            ...f.rpg, ...(p.rpg || {}),
+            customTitles: Array.isArray(p.rpg?.customTitles) ? p.rpg.customTitles : [],
+            claimedQuests: p.rpg?.claimedQuests || {},
+            unlockedAwards: Array.isArray(p.rpg?.unlockedAwards) ? p.rpg.unlockedAwards : [],
+            smokeFreeDates: Array.isArray(p.rpg?.smokeFreeDates) ? p.rpg.smokeFreeDates : [],
+            mealXpCounts: p.rpg?.mealXpCounts || {}
+          },
+          quests: Array.isArray(p.quests) && p.quests.length ? p.quests : f.quests,
+          awards: Array.isArray(p.awards) && p.awards.length ? p.awards : f.awards,
+          prVault: p.prVault || {},
+          prTimeline: Array.isArray(p.prTimeline) ? p.prTimeline : [],
+          exercises: Array.isArray(p.exercises) ? p.exercises : [],
+          foods: Array.isArray(p.foods) ? p.foods : [],
+          dayModes: p.dayModes || {},
+          lifts: Array.isArray(p.lifts) ? p.lifts : [],
+          cardio: Array.isArray(p.cardio) ? p.cardio : [],
+          meals: Array.isArray(p.meals) ? p.meals : []
+        };
+      } catch { return createFreshState(); }
+    }
+// ... existing code ... -->
+    function checkAutoRedCardOnLoad() {
+      const today = getTodayISO(), last = state.rpg.lastActiveDate;
+      const hasActivity = state.lifts.length > 0 || state.meals.length > 0 || state.cardio.length > 0;
+      if (!hasActivity || !last || state.rpg.activeRedCard) return;
+      if (diffDaysISO(last, today) > 1) {
+        state.rpg.activeRedCard = { drillIdx: 0, customText: '', triggeredAt: today };
+        saveState();
+      }
+    }
+// ... existing code ... -->
+    // ==================== PROFILE SETTINGS ====================
+    function openProfileModal() {
+      const p = state.profile;
+      document.getElementById('setAppName').value = p.appName;
+      document.getElementById('setPlayerName').value = p.playerName;
+      document.getElementById('setPosition').value = p.position;
+      document.getElementById('setJerseyNum').value = p.jerseyNum || 8;
+      document.getElementById('setKcalLift').value = p.kcalLift;
+      document.getElementById('setKcalLiftRun').value = p.kcalLiftRun;
+      document.getElementById('setKcalRest').value = p.kcalRest;
+      document.getElementById('setProteinTarget').value = p.proteinTarget;
+      document.getElementById('setSmokeStart').value = p.smokeStartDate || '';
+      document.getElementById('setSoundEnabled').checked = !!p.soundEnabled;
+      openModal('profileModal');
+    }
+    function saveProfileSettings() {
+      const p = state.profile;
+      p.appName = document.getElementById('setAppName').value.trim() || 'BOX2BOX';
+      p.playerName = (document.getElementById('setPlayerName').value.trim() || 'KSHITIZ').toUpperCase();
+      p.position = (document.getElementById('setPosition').value.trim() || 'CM').toUpperCase();
+      p.jerseyNum = Math.min(99, Math.max(1, parseInt(document.getElementById('setJerseyNum').value, 10) || 8));
+      p.kcalLift = Math.max(1200, parseInt(document.getElementById('setKcalLift').value, 10) || 2500);
+      p.kcalLiftRun = Math.max(1200, parseInt(document.getElementById('setKcalLiftRun').value, 10) || 2750);
+      p.kcalRest = Math.max(1200, parseInt(document.getElementById('setKcalRest').value, 10) || 2350);
+      p.proteinTarget = Math.max(40, parseInt(document.getElementById('setProteinTarget').value, 10) || 140);
+      p.smokeStartDate = document.getElementById('setSmokeStart').value || '';
+      p.soundEnabled = document.getElementById('setSoundEnabled').checked;
+      saveState(); checkAutoAwards(); closeModal('profileModal'); refreshAll(); showToast('Profile saved');
+    }
+    function executeResetData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createFreshState();
+      selectedExercise = null;
+      selectedFood = null;
+      document.getElementById('exSearchInput').value = '';
+      document.getElementById('foodSearchInput').value = '';
+      document.getElementById('foodQuantityPanel').classList.add('hidden');
+      applyTheme(state.rpg.equippedTheme);
+      closeModal('confirmResetModal'); closeModal('profileModal');
+      refreshAll(); showToast('2027 Career factory reset — fresh start!');
+    }
+// ... existing code ... -->
+          <div class="fifa-art-col">
+            <svg width="108" height="102" viewBox="0 0 120 112" fill="none">
+              <circle cx="60" cy="56" r="46" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.16)" stroke-dasharray="4 4"/>
+              <path d="M36 22 L48 16 C52 22 68 22 72 16 L84 22 L102 40 L90 54 L80 46 L80 96 L40 96 L40 46 L30 54 L18 40 Z" fill="var(--card-bar)" fill-opacity="0.72" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+              <text x="60" y="68" fill="#ffffff" font-size="28" font-weight="900" text-anchor="middle" font-family="system-ui">${p.jerseyNum || 8}</text>
+            </svg>
+          </div>
+// ... existing code ... -->
+    function updateBeatPrBanner() {
+      const box = document.getElementById('beatPrBanner'), btn = document.getElementById('logSetBtn');
+      const { mult } = getFormMultiplier();
+      const typedName = (document.getElementById('exSearchInput').value || '').trim();
+      const exName = selectedExercise ? selectedExercise.name : typedName;
+      document.getElementById('exEmptyHint').classList.toggle('hidden', state.exercises.length > 0);
+      if (!exName) {
+        box.classList.add('hidden');
+        btn.className = 'btn btn-primary btn-full'; btn.textContent = `Log Set (+${Math.round(10 * mult)} PHY XP)`; return;
+      }
+      const rec = state.prVault[prKey(exName, activeSide)], cur = getCurrentInputMetrics();
+      if (!rec) {
+        box.innerHTML = `<div class="row-between"><span class="text-xs font-extrabold text-gold">🏆 NO PR SAVED (${activeSide})</span><span class="badge badge-gold">Sets Baseline</span></div>`;
+        box.classList.remove('hidden');
+        btn.className = 'btn btn-primary btn-full'; btn.textContent = `Log Set (+${Math.round(10 * mult)} PHY XP)`; return;
+      }
+// ... existing code ... -->
+    function openExDropdown() { renderExDropdown(document.getElementById('exSearchInput').value); document.getElementById('exDropdown').classList.remove('hidden'); }
+    function onExSearchInput(val) {
+      const exact = state.exercises.find(e => e.name.toLowerCase() === val.trim().toLowerCase());
+      selectedExercise = exact || null;
+      document.getElementById('unilateralCue').classList.toggle('hidden', !(exact && (exact.defaultSide === 'Left' || exact.uni)));
+      renderExDropdown(val);
+      updateBeatPrBanner();
+    }
+    function renderExDropdown(q = '') {
+      const dd = document.getElementById('exDropdown'), term = q.trim().toLowerCase();
+      const matches = state.exercises.filter(e => e.name.toLowerCase().includes(term) || e.muscle.toLowerCase().includes(term));
+      if (matches.length) {
+        dd.innerHTML = matches.map(e => `<button class="dropdown-item" onclick="selectExercise('${e.id}')"><span>${esc(e.name)}</span><span class="badge badge-slate">${esc(e.muscle)}</span></button>`).join('');
+      } else if (term) {
+        dd.innerHTML = `<div class="dropdown-item text-muted">New exercise: <strong class="text-accent">"${esc(q.trim())}"</strong> (auto-saves on Log Set)</div>`;
+      } else {
+        dd.innerHTML = `<div class="dropdown-item text-muted">No exercises saved yet. Type a name or tap + Add Exercise.</div>`;
+      }
+    }
+    function selectExercise(id) {
+      const ex = state.exercises.find(e => e.id === id); if (!ex) return;
+      selectedExercise = ex;
+      document.getElementById('exSearchInput').value = ex.name;
+      document.getElementById('exDropdown').classList.add('hidden');
+      const defSide = ex.defaultSide || (ex.uni ? 'Left' : 'Both');
+      document.getElementById('unilateralCue').classList.toggle('hidden', defSide !== 'Left');
+      setLiftSide(defSide);
+    }
+    function openExerciseModal(editId = null) {
+      document.getElementById('editExId').value = editId || '';
+      if (editId) {
+        const ex = state.exercises.find(x => x.id === editId);
+        document.getElementById('exModalTitle').textContent = 'Edit Exercise';
+        document.getElementById('newExName').value = ex.name;
+        document.getElementById('newExMuscle').value = ex.muscle || 'Chest';
+        document.getElementById('newExSide').value = ex.defaultSide || (ex.uni ? 'Left' : 'Both');
+        document.getElementById('newExNotes').value = ex.notes || '';
+      } else {
+        document.getElementById('exModalTitle').textContent = 'Add Exercise';
+        document.getElementById('newExName').value = '';
+        document.getElementById('newExMuscle').value = 'Chest';
+        document.getElementById('newExSide').value = 'Both';
+        document.getElementById('newExNotes').value = '';
+      }
+      openModal('addExerciseModal');
+    }
+    function saveNewExercise() {
+      const name = document.getElementById('newExName').value.trim();
+      const muscle = document.getElementById('newExMuscle').value;
+      const defaultSide = document.getElementById('newExSide').value;
+      const notes = document.getElementById('newExNotes').value.trim();
+      if (!name) return showToast('Enter exercise name', 'error');
+      const editId = document.getElementById('editExId').value;
+      if (editId) {
+        const idx = state.exercises.findIndex(e => e.id === editId);
+        if (idx >= 0) state.exercises[idx] = { ...state.exercises[idx], name, muscle, defaultSide, uni: defaultSide === 'Left', notes };
+        saveState(); selectExercise(editId);
+      } else {
+        const ex = { id: uid('ex'), name, muscle, defaultSide, uni: defaultSide === 'Left', notes };
+        state.exercises.unshift(ex); saveState(); selectExercise(ex.id);
+      }
+      renderManageExercises(); closeModal('addExerciseModal'); showToast(`Saved "${name}"`);
+    }
+    function toggleManageExercises() {
+      const p = document.getElementById('manageExercisesPanel');
+      p.classList.toggle('hidden');
+      if (!p.classList.contains('hidden')) renderManageExercises();
+    }
+    function renderManageExercises() {
+      const q = (document.getElementById('manageExFilter').value || '').trim().toLowerCase();
+      const list = state.exercises.filter(e => e.name.toLowerCase().includes(q));
+      document.getElementById('manageExercisesList').innerHTML = list.length ? list.map(e => `
+        <div class="row-between" style="background:var(--card);padding:6px 8px;border-radius:9px;border:1px solid var(--border);">
+          <div class="flex-1"><div class="text-xs font-bold">${esc(e.name)}</div><div class="text-xs text-muted">${esc(e.muscle)} • ${e.defaultSide || 'Both'}</div></div>
+          <div class="row" style="gap:4px;"><button class="btn btn-xs btn-secondary" onclick="openExerciseModal('${e.id}')">Edit</button><button class="btn btn-xs btn-danger" onclick="deleteExerciseFromLibrary('${e.id}')">✕</button></div>
+        </div>`).join('') : `<div class="text-xs text-dim" style="text-align:center;padding:6px;">No exercises saved yet.</div>`;
+    }
+    function deleteExerciseFromLibrary(id) {
+      state.exercises = state.exercises.filter(e => e.id !== id);
+      if (selectedExercise && selectedExercise.id === id) { selectedExercise = null; document.getElementById('exSearchInput').value = ''; }
+      saveState(); renderManageExercises(); updateBeatPrBanner(); showToast('Exercise deleted');
+    }
+// ... existing code ... -->
+    function logLiftSet() {
+      const typedName = (document.getElementById('exSearchInput').value || '').trim();
+      if (!selectedExercise && !typedName) return showToast('Type or select an exercise', 'error');
+      if (!selectedExercise && typedName) {
+        let found = state.exercises.find(e => e.name.toLowerCase() === typedName.toLowerCase());
+        if (!found) {
+          found = { id: uid('ex'), name: typedName, muscle: 'General', defaultSide: activeSide, uni: activeSide === 'Left', notes: '' };
+          state.exercises.unshift(found);
+          showToast(`Saved "${typedName}" to Exercise Library`);
+        }
+        selectedExercise = found;
+      }
+      recordActiveDay(activeDate);
+      const cur = getCurrentInputMetrics(), key = prKey(selectedExercise.name, activeSide), ex = state.prVault[key];
+// ... existing code ... -->
+    function renderTodayMeals() {
+      document.getElementById('fuelEmptyBanner').classList.toggle('hidden', state.foods.length > 0);
+      const dayMeals = state.meals.filter(m => m.date === activeDate);
+      document.getElementById('mealsCountLabel').textContent = `${dayMeals.length} items`;
+// ... existing code ... -->
+    function openManualPrModal() {
+      const allNames = Array.from(new Set([...state.exercises.map(e => e.name), ...state.lifts.map(l => l.exerciseName)]));
+      if (!allNames.length) return showToast('Add an exercise in Train first', 'error');
+      document.getElementById('mPrExercise').innerHTML = allNames.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+      openModal('manualPrModal');
+    }
+// ... existing code ... -->
+    function renderSymmetryTracker() {
+      const uni = Array.from(new Set([...state.exercises.filter(e => e.uni || e.defaultSide === 'Left').map(e => e.name), ...state.lifts.filter(l => l.side === 'Left' || l.side === 'Right').map(l => l.exerciseName)]));
+      document.getElementById('symmetryTrackerBox').innerHTML = uni.length ? uni.map(name => {
+        const lLifts = state.lifts.filter(l => l.exerciseName === name && l.side === 'Left');
+        const rLifts = state.lifts.filter(l => l.exerciseName === name && l.side === 'Right');
+        const lVol = Math.round(lLifts.reduce((s, x) => s + calcSegmentsVolume(x.segments), 0));
+        const rVol = Math.round(rLifts.reduce((s, x) => s + calcSegmentsVolume(x.segments), 0));
+        const lPr = state.prVault[prKey(name, 'Left')], rPr = state.prVault[prKey(name, 'Right')];
+        return `<div class="item-box">
+          <div class="text-xs font-extrabold">${esc(name)}</div>
+          <div class="grid-2" style="margin-top:4px;">
+            <div class="text-xs"><span class="text-gold font-bold">Left:</span> ${lPr ? `${lPr.bestWeight}kg×${lPr.bestWeightReps}` : '—'}<div class="text-dim">${lLifts.length} sets • ${lVol} kg</div></div>
+            <div class="text-xs"><span class="text-accent font-bold">Right:</span> ${rPr ? `${rPr.bestWeight}kg×${rPr.bestWeightReps}` : '—'}<div class="text-dim">${rLifts.length} sets • ${rVol} kg</div></div>
+          </div>
+        </div>`;
+      }).join('') : `<div class="empty-state">Log Left/Right unilateral sets in Train to track symmetry.</div>`;
+    }
+
+    function renderVaultTab() {
+      renderPrVault();
+      renderSymmetryTracker();
+      const sel = document.getElementById('trendExerciseSelect'), prev = sel.value;
+      const allEx = Array.from(new Set([...state.lifts.map(l => l.exerciseName), ...state.exercises.map(e => e.name)]));
+      sel.innerHTML = allEx.length ? allEx.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') : `<option value="">No exercises logged yet</option>`;
+      if (prev && allEx.includes(prev)) sel.value = prev;
+      renderLiftChart(); renderNutritionCharts();
+    }
+// ... existing code ... -->
+```
